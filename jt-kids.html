@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SIRA NEWS - Édition Kids Friendly</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Roboto+Condensed:wght@700&family=Noto+Sans+Arabic:wght@700&display=swap" rel="stylesheet">
+
+    <!-- Plan de structure de l'application :
+         - Thème "Studio Jour" : Utilisation d'un arrière-plan clair (Sky Blue) pour un aspect plus joyeux et "Kids Friendly".
+         - Code couleur par section préservé mais adapté pour la lisibilité sur fond clair.
+         - Interface "Zéro Scroll" avec des bordures plus douces et des ombres portées.
+         - Bandeau JT massif conservé pour l'impact visuel.
+    -->
+
+    <style>
+        :root {
+            --studio-bg: #f0f9ff; /* Bleu ciel très clair */
+            --news-blue: #0070FF;
+            --news-red: #FF0040;
+            --news-gold: #FFD700;
+            --news-green: #00BA4D;
+            --news-pink: #FF00FF;
+            --text-main: #0f172a;
+        }
+
+        body {
+            font-family: 'Roboto Condensed', sans-serif;
+            background-color: var(--studio-bg);
+            color: var(--text-main);
+            font-size: 1.25rem;
+        }
+
+        .font-oswald { font-family: 'Oswald', sans-serif; }
+        .font-arabic { font-family: 'Noto Sans Arabic', sans-serif; }
+
+        /* Effets de lueur colorée adaptés pour fond clair */
+        .glow-blue { text-shadow: 0 2px 10px rgba(0, 112, 255, 0.4); }
+        .glow-red { text-shadow: 0 2px 10px rgba(255, 0, 64, 0.4); }
+
+        /* Bandeau JT Géant */
+        .jt-lower-third {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            transform: translateY(0);
+            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .jt-lower-third.hide { transform: translateY(300px); }
+
+        .headline-container {
+            background: linear-gradient(90deg, #001e5a 0%, #000 100%);
+            border-top: 8px solid var(--news-gold);
+            border-left: 30px solid var(--news-red);
+            padding: 25px 45px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.3);
+        }
+
+        .live-tag {
+            background: var(--news-red);
+            color: white;
+            padding: 10px 25px;
+            font-weight: 900;
+            text-transform: uppercase;
+            font-size: 1.8rem;
+            margin-right: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 20px var(--news-red);
+            animation: blink 1.2s infinite;
+        }
+
+        .headline-text {
+            font-family: 'Oswald', sans-serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            text-transform: uppercase;
+            color: white;
+            line-height: 1;
+        }
+
+        .ticker-bar {
+            background: var(--news-gold);
+            color: black;
+            height: 55px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            font-weight: 900;
+            font-size: 1.6rem;
+            border-top: 3px solid rgba(0,0,0,0.1);
+        }
+
+        .ticker-track {
+            display: inline-block;
+            white-space: nowrap;
+            padding-left: 100%;
+            animation: ticker-scroll 22s linear infinite;
+        }
+
+        @keyframes ticker-scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+        /* Écrans de monitoring */
+        .tv-screen {
+            background: #ffffff;
+            border: 12px solid #e2e8f0;
+            border-radius: 40px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+        }
+
+        .monitor-landscape {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: radial-gradient(circle, #f8fafc 0%, #cbd5e1 100%);
+            border: 10px solid #94a3b8;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Jeu de cartes colorées */
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            width: 100%;
+            max-width: 750px;
+        }
+
+        .game-item {
+            aspect-ratio: 1;
+            background: white;
+            border: 4px solid #e2e8f0;
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #cbd5e1;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .game-item:hover {
+            transform: translateY(-5px);
+            background: #fff;
+            box-shadow: 0 12px 0 var(--news-pink);
+            border-color: var(--news-pink);
+        }
+
+        .game-item:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 var(--news-pink);
+        }
+
+        .game-item.removed { opacity: 0; transform: scale(0) rotate(90deg); pointer-events: none; }
+
+        /* Boutons de navigation colorés */
+        .nav-button {
+            padding: 15px 25px;
+            border-radius: 20px;
+            font-weight: 900;
+            font-size: 1.2rem;
+            transition: 0.3s;
+            color: white;
+            border: 3px solid transparent;
+        }
+        
+        #nav-intro.active { background: var(--news-blue); box-shadow: 0 10px 20px rgba(0, 112, 255, 0.3); }
+        #nav-ibrahim.active { background: #E67E22; box-shadow: 0 10px 20px rgba(230, 126, 34, 0.3); }
+        #nav-muhammad.active { background: var(--news-green); color: white; box-shadow: 0 10px 20px rgba(0, 186, 77, 0.3); }
+        #nav-game.active { background: var(--news-pink); box-shadow: 0 10px 20px rgba(255, 0, 255, 0.3); }
+        
+        .nav-button:not(.active) { background: #e2e8f0; color: #64748b; }
+
+        /* Symboles */
+        .kaba-monument {
+            width: 220px;
+            height: 220px;
+            background: #000;
+            border: 6px solid #111;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+        .kaba-belt {
+            position: absolute;
+            top: 25%;
+            width: 100%;
+            height: 30px;
+            background: linear-gradient(90deg, #d97706, #fbbf24, #d97706);
+        }
+
+        .card-info {
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border: 4px solid #e2e8f0;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- HEADER STUDIO CLAIR -->
+    <header class="p-8 flex justify-between items-center bg-white border-b-2 border-slate-100 sticky top-0 z-50 shadow-sm">
+        <div class="flex items-center gap-5">
+            <div class="w-8 h-8 bg-red-600 rounded-full animate-pulse shadow-[0_0_15px_red]"></div>
+            <h1 class="text-5xl font-oswald tracking-tighter text-slate-900">SIRA <span class="text-red-600">NEWS</span></h1>
+        </div>
+        <div class="flex gap-4 overflow-x-auto pb-2">
+            <button onclick="setScene('intro')" id="nav-intro" class="nav-button active">1. INFOS 🔵</button>
+            <button onclick="setScene('ibrahim')" id="nav-ibrahim" class="nav-button">2. IBRAHIM 🟠</button>
+            <button onclick="setScene('muhammad')" id="nav-muhammad" class="nav-button">3. VÉRITÉ 🟢</button>
+            <button onclick="setScene('game')" id="nav-game" class="nav-button">4. JEU 🎮 🌸</button>
+        </div>
+    </header>
+
+    <!-- ZONE DE DIFFUSION PRINCIPALE -->
+    <main class="flex-grow container mx-auto px-6 pt-12 pb-72 flex flex-col items-center">
+
+        <!-- SCENE 1: INFOS -->
+        <section id="scene-intro" class="scene-view w-full max-w-6xl animate-fade-in block">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div class="space-y-10">
+                    <h2 class="text-7xl font-oswald uppercase text-blue-600 leading-none">Alerte à La Mecque !</h2>
+                    <p class="text-3xl text-slate-700 font-bold">Les gens adorent des statues au lieu d'adorer Allah.</p>
+                    <div class="bg-blue-50 p-10 rounded-3xl border-4 border-blue-500 shadow-xl">
+                        <p class="text-5xl font-black uppercase text-blue-900">360 IDOLES ! 🗿</p>
+                        <p class="text-2xl text-blue-600 mt-2 italic">C'est le grand désordre !</p>
+                    </div>
+                </div>
+                <div class="tv-screen p-6 bg-white border-slate-200">
+                    <div class="h-96 w-full">
+                        <canvas id="chaosChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCENE 2: IBRAHIM -->
+        <section id="scene-ibrahim" class="scene-view w-full max-w-6xl hidden animate-fade-in">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div class="space-y-6">
+                    <div class="tv-screen monitor-landscape border-slate-200 shadow-xl">
+                        <span class="text-[120px] mb-4">🎬</span>
+                        <p class="text-4xl font-black text-slate-700 uppercase tracking-widest">ÉCRAN GÉANT</p>
+                        <p class="text-xl font-bold text-slate-500 mt-2">ATA Animation : Ibrahim (as)</p>
+                    </div>
+                    <div class="bg-orange-50 p-6 rounded-2xl border-2 border-orange-500 text-center">
+                        <p class="text-2xl font-bold text-orange-900">"Allah est le Seul Créateur !"</p>
+                    </div>
+                </div>
+
+                <div class="card-info text-center space-y-10">
+                    <div id="big-statue" class="text-[180px] transition-all duration-300 drop-shadow-xl">🗿</div>
+                    <div class="flex flex-col gap-6">
+                        <button onclick="testStatue('eat')" class="py-8 bg-orange-600 hover:bg-orange-500 text-white rounded-3xl text-4xl font-black shadow-[0_10px_0_#A04000] active:translate-y-2 active:shadow-none transition-all">MANGER ? 🍪</button>
+                        <button onclick="testStatue('talk')" class="py-8 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-3xl text-4xl font-black border-4 border-slate-300 shadow-[0_10px_0_#94a3b8]">PARLER ? 🗣️</button>
+                    </div>
+                    <p id="test-result" class="text-4xl font-black text-red-600 h-20 flex items-center justify-center bg-red-50 rounded-xl"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCENE 3: VÉRITÉ -->
+        <section id="scene-muhammad" class="scene-view w-full max-w-4xl hidden animate-fade-in">
+            <div class="flex flex-col items-center text-center space-y-12">
+                <h2 class="text-8xl font-oswald uppercase text-green-600">La Vérité Gagne !</h2>
+                <div class="kaba-monument rounded-[40px] scale-125 mb-12 border-slate-800">
+                    <div class="kaba-belt"></div>
+                </div>
+                <div class="bg-green-600 px-12 py-6 rounded-full shadow-2xl">
+                    <p class="font-arabic text-7xl text-white">لا إله إلا الله</p>
+                </div>
+                <div class="grid grid-cols-2 gap-10 w-full mt-10">
+                    <div class="card-info bg-green-50 border-green-200">
+                        <span class="text-7xl block mb-4">🎮</span>
+                        <h4 class="text-3xl font-black text-green-900">Prière d'abord !</h4>
+                        <p class="text-xl text-green-700 mt-2">On ne laisse pas les jeux gagner.</p>
+                    </div>
+                    <div class="card-info bg-green-50 border-green-200">
+                        <span class="text-7xl block mb-4">📱</span>
+                        <h4 class="text-3xl font-black text-green-900">Coran d'abord !</h4>
+                        <p class="text-xl text-green-700 mt-2">On écoute la parole d'Allah.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCENE 4: JEU -->
+        <section id="scene-game" class="scene-view w-full max-w-6xl hidden animate-fade-in">
+            <div class="flex flex-col items-center">
+                <h2 class="text-8xl font-oswald mb-8 uppercase text-center text-pink-600">Nettoie ton cœur !</h2>
+                <p class="text-3xl text-slate-500 mb-12 font-bold">Appuie sur les images pour libérer ton cœur ! ✨</p>
+
+                <div class="relative w-full max-w-3xl bg-white p-12 rounded-[70px] border-8 border-slate-100 shadow-2xl flex items-center justify-center">
+                    <div id="game-win" class="absolute inset-0 z-0 flex flex-col items-center justify-center opacity-0 pointer-events-none transition-opacity duration-1000">
+                        <p class="text-[100px] font-arabic text-yellow-500 drop-shadow-lg">الله أكبر</p>
+                        <p class="text-5xl font-black text-slate-900 mt-8 tracking-widest">COEUR TOUT PROPRE !</p>
+                    </div>
+                    <div id="game-grid" class="game-grid z-10"></div>
+                </div>
+
+                <div class="mt-14 w-full flex justify-between items-center px-12 text-5xl font-black">
+                    <p class="text-pink-600 uppercase">Reste : <span id="game-score" class="text-slate-900">16</span></p>
+                    <button onclick="resetGame()" class="text-3xl text-blue-600 hover:text-blue-500 underline underline-offset-8">Recommencer 🔄</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- BANDEAU JT XXL -->
+    <footer id="jt-lower-third" class="jt-lower-third">
+        <div class="headline-container">
+            <div class="live-tag">Direct</div>
+            <div class="headline-text" id="jt-headline">FLASH INFO : LE SECRET DE LA MECQUE</div>
+        </div>
+        <div class="ticker-bar">
+            <div class="ticker-track">
+                🌟 SIRA NEWS : LES IDOLES NE PEUVENT PAS NOUS ENTENDRE ! --- ADORONS ALLAH SEUL ! --- BRAVO LES PETITS CHAMPIONS DU TAWHID ! --- RESTEZ AVEC NOUS POUR LE GRAND JEU ! --- 🌟
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const scenes = ['intro', 'ibrahim', 'muhammad', 'game'];
+        const titles = {
+            'intro': 'FLASH INFO : LE CHAOS DES STATUES 🔵',
+            'ibrahim': 'ENQUÊTE : IBRAHIM (AS) ET LES IDOLES 🟠',
+            'muhammad': 'VICTOIRE : LA KA\'BA EST PROPRE 🟢',
+            'game': 'À VOUS : NETTOYEZ VOTRE CŒUR 🌸'
+        };
+
+        function setScene(id) {
+            const bandeau = document.getElementById('jt-lower-third');
+            bandeau.classList.add('hide');
+
+            setTimeout(() => {
+                scenes.forEach(s => {
+                    document.getElementById('scene-' + s).classList.add('hidden');
+                    document.getElementById('nav-' + s).classList.remove('active');
+                });
+                document.getElementById('scene-' + id).classList.remove('hidden');
+                document.getElementById('nav-' + id).classList.add('active');
+                document.getElementById('jt-headline').innerText = titles[id];
+                bandeau.classList.remove('hide');
+                if(id === 'intro') initChart();
+                if(id === 'game') resetGame();
+            }, 400);
+        }
+
+        let chart = null;
+        function initChart() {
+            if(chart) return;
+            const ctx = document.getElementById('chaosChart').getContext('2d');
+            chart = new Chart(ctx, {
+                type: 'bubble',
+                data: {
+                    datasets: [{
+                        data: Array.from({length: 35}, () => ({
+                            x: Math.random() * 100, y: Math.random() * 100, r: Math.random() * 25 + 10
+                        })),
+                        backgroundColor: 'rgba(0, 112, 255, 0.7)',
+                        borderColor: '#0044cc',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { x: { display: false }, y: { display: false } }
+                }
+            });
+        }
+
+        function testStatue(type) {
+            const sprite = document.getElementById('big-statue');
+            const res = document.getElementById('test-result');
+            sprite.style.transform = "scale(1.3) rotate(15deg)";
+            setTimeout(() => sprite.style.transform = "scale(1) rotate(0deg)", 250);
+            res.innerText = (type === 'eat') ? "Elle ne mange pas ! ❌" : "Elle ne parle pas ! ❌";
+        }
+
+        let itemsLeft = 16;
+        const icons = ['🗿', '🎮', '📱', '💰', '👗', '🎎', '🎲', '👾', '📺', '👜', '💻', '🏺', '🦁', '🦅', '🕹️', '📱'];
+
+        function resetGame() {
+            const grid = document.getElementById('game-grid');
+            const win = document.getElementById('game-win');
+            grid.innerHTML = '';
+            win.style.opacity = '0';
+            itemsLeft = 16;
+            document.getElementById('game-score').innerText = itemsLeft;
+            icons.forEach(icon => {
+                const div = document.createElement('div');
+                div.className = 'game-item';
+                div.innerText = icon;
+                div.onclick = function() {
+                    if(!this.classList.contains('removed')) {
+                        this.classList.add('removed');
+                        itemsLeft--;
+                        document.getElementById('game-score').innerText = itemsLeft;
+                        if(itemsLeft === 0) win.style.opacity = '1';
+                    }
+                };
+                grid.appendChild(div);
+            });
+        }
+
+        window.onload = () => initChart();
+    </script>
+</body>
+</html>
